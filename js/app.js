@@ -141,6 +141,25 @@ taskTitleInput.addEventListener("input", () => {
   taskTitleInput.setCustomValidity("");
 });
 
+function toggleTask(id) {
+  const task = tasks.find((item) => item.id === id);
+
+  if (!task) {
+    taskStatus.textContent = "That task could not be found.";
+    return;
+  }
+
+  task.completed = !task.completed;
+  task.updatedAt = new Date().toISOString();
+
+  const saved = saveTasks();
+  updateSummary();
+  renderTasks();
+  taskStatus.textContent = saved
+    ? `${task.title} marked ${task.completed ? "completed" : "active"}`
+    : `${task.title} changed, but browser storage could not save it.`;
+}
+
 function createTaskRow(task) {
   const item = document.createElement("li");
   item.className = "task-item";
@@ -154,13 +173,15 @@ function createTaskRow(task) {
   checkbox.className = "task-checkbox";
   checkbox.type = "checkbox";
   checkbox.checked = task.completed;
-  checkbox.disabled = true;
   checkbox.setAttribute(
     "aria-label",
     task.completed
       ? `Mark ${task.title} as active`
       : `Mark ${task.title} as completed`,
   );
+  checkbox.addEventListener("change", () => {
+    toggleTask(task.id);
+  });
 
   const title = document.createElement("span");
   title.className = "task-title";
@@ -176,6 +197,22 @@ function createTaskRow(task) {
   editButton.disabled = true;
   editButton.setAttribute("aria-label", `Edit ${task.title}`);
 
+  const toggleButton = document.createElement("button");
+  toggleButton.type = "button";
+  toggleButton.className = "toggle-task";
+  toggleButton.textContent = task.completed
+    ? "Mark as Active"
+    : "Mark as Completed";
+  toggleButton.setAttribute(
+    "aria-label",
+    task.completed
+      ? `Mark ${task.title} as active`
+      : `Mark ${task.title} as completed`,
+  );
+  toggleButton.addEventListener("click", () => {
+    toggleTask(task.id);
+  });
+
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
   deleteButton.className = "delete-task";
@@ -183,7 +220,7 @@ function createTaskRow(task) {
   deleteButton.disabled = true;
   deleteButton.setAttribute("aria-label", `Delete ${task.title}`);
 
-  actions.append(editButton, deleteButton);
+  actions.append(toggleButton, editButton, deleteButton);
   item.append(checkbox, title, actions);
 
   return item;
