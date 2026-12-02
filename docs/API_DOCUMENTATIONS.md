@@ -1,0 +1,2 @@
+# API Documentation
+No external API in v1. Suggested internal functions: loadTasks(), saveTasks(), addTask(title), toggleTask(id), editTask(id,title), deleteTask(id), getVisibleTasks(), renderTasks(), updateSummary(). Keep functions focused and beginner-friendly. Browser APIs: localStorage getItem/setItem, DOM selection and event listeners.

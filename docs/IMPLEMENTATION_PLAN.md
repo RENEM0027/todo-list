@@ -1,0 +1,2 @@
+# Implementation Plan
+0 Setup repo/folders/docs. 1 Semantic HTML. 2 CSS layout/responsive states. 3 JS state and sample rendering. 4 Add task + validation. 5 Complete toggle. 6 Edit/delete. 7 Filters/counts. 8 localStorage load/save and error handling. 9 Full QA/accessibility/responsive checks. 10 Update docs and deliver. Validate and commit after each stage; do not jump ahead.

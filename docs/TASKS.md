@@ -1,0 +1,13 @@
+# Tasks
+- [ ] Create GitHub repository and project folders
+- [ ] Add documentation pack
+- [ ] Build semantic HTML form, filters, summary and list
+- [ ] Style desktop/mobile and focus states
+- [ ] Implement state and rendering
+- [ ] Add task and validate input
+- [ ] Toggle completion
+- [ ] Edit and delete
+- [ ] Add filters and counts
+- [ ] Load/save localStorage safely
+- [ ] Run tests and accessibility checks
+- [ ] Update README/CHANGELOG and push final version

@@ -1,0 +1,2 @@
+# Data Schema
+No server database. localStorage key: `ngogaTodoTasks`. Each task: `{ id: 'unique-string', title: 'Read chapter', completed: false, createdAt: 'ISO date', updatedAt: 'ISO date' }`. Store array with JSON.stringify; load with JSON.parse in try/catch. Validate array and field types before use; recover safely if invalid.

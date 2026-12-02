@@ -1,0 +1,2 @@
+# Decisions
+1. Vanilla JS: learning goal is to understand DOM, events and browser APIs directly. 2. localStorage: app works without server; data is local to browser/origin and does not sync. 3. No external API: all v1 features are client-side. 4. Incremental delivery: implement, validate, commit one stage at a time. Record date, decision, reason and consequence for future changes.

@@ -1,0 +1,2 @@
+# Tech Stack
+HTML5 semantic structure; CSS3 styling/responsive layout; modern vanilla JavaScript; browser localStorage; Git/GitHub. Forbidden: React/Vue/Angular/jQuery/Bootstrap/Tailwind/TypeScript, packages, backend, external API, server database. localStorage is per browser and origin, not encrypted cloud storage and does not sync devices.

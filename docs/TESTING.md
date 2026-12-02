@@ -1,0 +1,2 @@
+# Testing
+T01 empty app shows empty state. T02 valid task appears once. T03 blank/whitespace rejected. T04 multiple tasks appear. T05 completion toggles and counts update. T06 edit persists. T07 delete removes task. T08 All/Active/Completed filters work. T09 refresh restores tasks. T10 malformed JSON does not crash. T11 no-match filter has message. T12 keyboard, labels, focus, mobile/desktop, contrast and console checked. Commit only after relevant tests pass.

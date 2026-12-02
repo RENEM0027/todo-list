@@ -1,0 +1,2 @@
+# Design Guidelines
+Calm, focused, uncluttered productivity UI. Center a readable content column. Order: heading, task form, filters, counts, list. Components: labelled input, submit button, filters, task row, checkbox, edit/delete buttons, status/empty state. Use CSS variables, consistent spacing, responsive layout, adequate contrast, visible keyboard focus, meaningful button labels, and reduced-motion support. Do not use clickable divs.

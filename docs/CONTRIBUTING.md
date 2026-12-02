@@ -1,0 +1,2 @@
+# Contributing
+Read docs before coding. Work on one stage at a time. Follow stack restrictions. Make small focused changes. Review diff, run relevant tests, inspect browser/console, fix and retest, then commit and push. Use clear commits such as `feat: add task creation`, `style: make layout responsive`, `fix: handle invalid stored data`. AI output is a proposal; understand every line before committing.

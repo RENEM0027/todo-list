@@ -1,0 +1,2 @@
+# Architecture
+HTML provides structure; CSS provides presentation; JS handles state, events, rendering and persistence. Flow: user action → event handler → update in-memory array → save localStorage → render. Startup: read key, parse JSON safely, validate shape, fall back to empty array, render. Prefer DOM APIs and textContent for task titles; avoid unsafe innerHTML.
