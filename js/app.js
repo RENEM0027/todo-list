@@ -6,9 +6,11 @@ const activeCount = document.querySelector("#active-count");
 const completedCount = document.querySelector("#completed-count");
 const taskForm = document.querySelector("#task-form");
 const taskTitleInput = document.querySelector("#task-title");
+const filterControls = document.querySelectorAll("[data-filter]");
 const STORAGE_KEY = "ngogaTodoTasks";
 
 let tasks = [];
+let currentFilter = "all";
 
 function isValidIsoDate(value) {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
@@ -141,6 +143,29 @@ taskTitleInput.addEventListener("input", () => {
   taskTitleInput.setCustomValidity("");
 });
 
+function setFilter(filter) {
+  if (!["all", "active", "completed"].includes(filter)) {
+    return;
+  }
+
+  currentFilter = filter;
+
+  filterControls.forEach((control) => {
+    control.setAttribute(
+      "aria-pressed",
+      String(control.dataset.filter === currentFilter),
+    );
+  });
+
+  renderTasks();
+}
+
+filterControls.forEach((control) => {
+  control.addEventListener("click", () => {
+    setFilter(control.dataset.filter);
+  });
+});
+
 function toggleTask(id) {
   const task = tasks.find((item) => item.id === id);
 
@@ -235,26 +260,51 @@ function updateSummary() {
   completedCount.textContent = String(completedTasks);
 }
 
+function getVisibleTasks() {
+  if (currentFilter === "active") {
+    return tasks.filter((task) => !task.completed);
+  }
+
+  if (currentFilter === "completed") {
+    return tasks.filter((task) => task.completed);
+  }
+
+  return tasks;
+}
+
 function renderTasks() {
   taskList.replaceChildren();
+  const visibleTasks = getVisibleTasks();
 
   if (tasks.length === 0) {
     emptyState.hidden = false;
+    emptyState.textContent = "No tasks yet.";
     if (taskStatus.textContent === "") {
       taskStatus.textContent = "No tasks.";
     }
     return;
   }
 
+  if (visibleTasks.length === 0) {
+    emptyState.hidden = false;
+    emptyState.textContent =
+      currentFilter === "active"
+        ? "No active tasks match this filter."
+        : "No completed tasks match this filter.";
+    taskStatus.textContent = `No ${currentFilter} tasks to show.`;
+    return;
+  }
+
   emptyState.hidden = true;
+  emptyState.textContent = "No tasks yet.";
 
   const fragment = document.createDocumentFragment();
-  tasks.forEach((task) => {
+  visibleTasks.forEach((task) => {
     fragment.append(createTaskRow(task));
   });
 
   taskList.append(fragment);
-  taskStatus.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} shown.`;
+  taskStatus.textContent = `${visibleTasks.length} ${visibleTasks.length === 1 ? "task" : "tasks"} shown.`;
 }
 
 loadTasks();
