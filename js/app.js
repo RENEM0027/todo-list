@@ -1,21 +1,3 @@
-const tasks = [
-  {
-    id: "sample-1",
-    title: "Review project requirements",
-    completed: false,
-  },
-  {
-    id: "sample-2",
-    title: "Complete the HTML structure",
-    completed: true,
-  },
-  {
-    id: "sample-3",
-    title: "Add responsive styles",
-    completed: false,
-  },
-];
-
 const taskList = document.querySelector("#task-list");
 const emptyState = document.querySelector("#empty-state");
 const taskStatus = document.querySelector("#task-status");
@@ -24,6 +6,91 @@ const activeCount = document.querySelector("#active-count");
 const completedCount = document.querySelector("#completed-count");
 const taskForm = document.querySelector("#task-form");
 const taskTitleInput = document.querySelector("#task-title");
+const STORAGE_KEY = "ngogaTodoTasks";
+
+let tasks = [];
+
+function isValidIsoDate(value) {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value));
+}
+
+function isValidTask(task) {
+  return (
+    task !== null &&
+    typeof task === "object" &&
+    typeof task.id === "string" &&
+    task.id.trim() !== "" &&
+    typeof task.title === "string" &&
+    task.title.trim() !== "" &&
+    typeof task.completed === "boolean" &&
+    isValidIsoDate(task.createdAt) &&
+    isValidIsoDate(task.updatedAt)
+  );
+}
+
+function recoverInvalidTasks(message) {
+  tasks = [];
+
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.error("Could not remove invalid saved tasks:", error);
+  }
+
+  taskStatus.textContent = message;
+}
+
+function loadTasks() {
+  let storedTasks;
+
+  try {
+    storedTasks = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    console.error("Could not access localStorage:", error);
+    recoverInvalidTasks(
+      "Browser storage is unavailable. Tasks will remain available only for this session.",
+    );
+    return;
+  }
+
+  if (storedTasks === null) {
+    tasks = [];
+    return;
+  }
+
+  try {
+    const parsedTasks = JSON.parse(storedTasks);
+
+    if (
+      !Array.isArray(parsedTasks) ||
+      !parsedTasks.every(isValidTask)
+    ) {
+      recoverInvalidTasks(
+        "Saved tasks were invalid. Starting with an empty task list.",
+      );
+      return;
+    }
+
+    tasks = parsedTasks;
+  } catch (error) {
+    console.error("Could not parse saved tasks:", error);
+    recoverInvalidTasks(
+      "Saved tasks could not be read. Starting with an empty task list.",
+    );
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    return true;
+  } catch (error) {
+    console.error("Could not save tasks:", error);
+    taskStatus.textContent =
+      "The task changed, but browser storage could not save it.";
+    return false;
+  }
+}
 
 function createUniqueId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -45,16 +112,22 @@ function addTask(title) {
   }
 
   taskTitleInput.setCustomValidity("");
+  const timestamp = new Date().toISOString();
   tasks.unshift({
     id: createUniqueId(),
     title: trimmedTitle,
     completed: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
   });
 
   taskTitleInput.value = "";
+  const saved = saveTasks();
   updateSummary();
   renderTasks();
-  taskStatus.textContent = `Added task: ${trimmedTitle}`;
+  taskStatus.textContent = saved
+    ? `Added task: ${trimmedTitle}`
+    : "The task changed, but browser storage could not save it.";
   taskTitleInput.focus();
   return true;
 }
@@ -130,7 +203,9 @@ function renderTasks() {
 
   if (tasks.length === 0) {
     emptyState.hidden = false;
-    taskStatus.textContent = "No tasks.";
+    if (taskStatus.textContent === "") {
+      taskStatus.textContent = "No tasks.";
+    }
     return;
   }
 
@@ -145,5 +220,6 @@ function renderTasks() {
   taskStatus.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} shown.`;
 }
 
+loadTasks();
 updateSummary();
 renderTasks();
