@@ -22,6 +22,51 @@ const taskStatus = document.querySelector("#task-status");
 const totalCount = document.querySelector("#total-count");
 const activeCount = document.querySelector("#active-count");
 const completedCount = document.querySelector("#completed-count");
+const taskForm = document.querySelector("#task-form");
+const taskTitleInput = document.querySelector("#task-title");
+
+function createUniqueId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  return `task-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function addTask(title) {
+  const trimmedTitle = title.trim();
+
+  if (trimmedTitle === "") {
+    taskTitleInput.setCustomValidity("Enter a task title.");
+    taskStatus.textContent = "Task title cannot be blank.";
+    taskTitleInput.reportValidity();
+    taskTitleInput.focus();
+    return false;
+  }
+
+  taskTitleInput.setCustomValidity("");
+  tasks.unshift({
+    id: createUniqueId(),
+    title: trimmedTitle,
+    completed: false,
+  });
+
+  taskTitleInput.value = "";
+  updateSummary();
+  renderTasks();
+  taskStatus.textContent = `Added task: ${trimmedTitle}`;
+  taskTitleInput.focus();
+  return true;
+}
+
+taskForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  addTask(taskTitleInput.value);
+});
+
+taskTitleInput.addEventListener("input", () => {
+  taskTitleInput.setCustomValidity("");
+});
 
 function createTaskRow(task) {
   const item = document.createElement("li");
