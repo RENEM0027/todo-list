@@ -37,7 +37,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -280,7 +281,21 @@ main > section dd {
 }
 
 .task-edit-input {
+  grid-column: 1 / -1;
   padding-inline: 0.75rem;
+}
+
+.task-edit-status {
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding-inline: 0.75rem;
+}
+
+.task-item.is-editing {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .task-edit-actions {

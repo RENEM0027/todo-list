@@ -11,6 +11,7 @@ const STORAGE_KEY = "ngogaTodoTasks";
 
 let tasks = [];
 let currentFilter = "all";
+let editingTaskId = null;
 
 function isValidIsoDate(value) {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
@@ -185,6 +186,47 @@ function toggleTask(id) {
     : `${task.title} changed, but browser storage could not save it.`;
 }
 
+function saveTaskEdits(task, title, completed) {
+  const trimmedTitle = title.trim();
+
+  if (trimmedTitle === "") {
+    taskStatus.textContent = "Task title cannot be blank.";
+    return false;
+  }
+
+  task.title = trimmedTitle;
+  task.completed = completed;
+  task.updatedAt = new Date().toISOString();
+  editingTaskId = null;
+
+  const saved = saveTasks();
+  updateSummary();
+  renderTasks();
+  taskStatus.textContent = saved
+    ? `Updated task: ${task.title}`
+    : "The task changed, but browser storage could not save it.";
+  return true;
+}
+
+function deleteTask(task) {
+  const confirmed = window.confirm(
+    `Delete "${task.title}"? This action cannot be undone.`,
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  tasks = tasks.filter((item) => item.id !== task.id);
+
+  const saved = saveTasks();
+  updateSummary();
+  renderTasks();
+  taskStatus.textContent = saved
+    ? `Deleted task: ${task.title}`
+    : "The task was deleted, but browser storage could not save the change.";
+}
+
 function createTaskRow(task) {
   const item = document.createElement("li");
   item.className = "task-item";
@@ -192,6 +234,60 @@ function createTaskRow(task) {
 
   if (task.completed) {
     item.classList.add("completed");
+  }
+
+  if (editingTaskId === task.id) {
+    item.classList.add("is-editing");
+
+    const editForm = document.createElement("form");
+    editForm.className = "task-edit-form";
+
+    const titleInput = document.createElement("input");
+    titleInput.className = "task-edit-input";
+    titleInput.type = "text";
+    titleInput.value = task.title;
+    titleInput.required = true;
+    titleInput.setAttribute("aria-label", `Title for ${task.title}`);
+
+    const statusSelect = document.createElement("select");
+    statusSelect.className = "task-edit-status";
+    statusSelect.setAttribute("aria-label", `Status for ${task.title}`);
+
+    const activeOption = document.createElement("option");
+    activeOption.value = "active";
+    activeOption.textContent = "Active";
+
+    const completedOption = document.createElement("option");
+    completedOption.value = "completed";
+    completedOption.textContent = "Completed";
+    statusSelect.append(activeOption, completedOption);
+    statusSelect.value = task.completed ? "completed" : "active";
+
+    const editActions = document.createElement("div");
+    editActions.className = "task-edit-actions";
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.textContent = "Save";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+    cancelButton.addEventListener("click", () => {
+      editingTaskId = null;
+      renderTasks();
+      taskStatus.textContent = "Task editing canceled.";
+    });
+
+    editActions.append(saveButton, cancelButton);
+    editForm.append(titleInput, statusSelect, editActions);
+    editForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveTaskEdits(task, titleInput.value, statusSelect.value === "completed");
+    });
+
+    item.append(editForm);
+    return item;
   }
 
   const checkbox = document.createElement("input");
@@ -219,8 +315,14 @@ function createTaskRow(task) {
   editButton.type = "button";
   editButton.className = "edit-task";
   editButton.textContent = "Edit";
-  editButton.disabled = true;
   editButton.setAttribute("aria-label", `Edit ${task.title}`);
+  editButton.addEventListener("click", () => {
+    editingTaskId = task.id;
+    renderTasks();
+    const editInput = taskList.querySelector(".task-edit-input");
+    editInput.focus();
+    editInput.select();
+  });
 
   const toggleButton = document.createElement("button");
   toggleButton.type = "button";
@@ -242,8 +344,10 @@ function createTaskRow(task) {
   deleteButton.type = "button";
   deleteButton.className = "delete-task";
   deleteButton.textContent = "Delete";
-  deleteButton.disabled = true;
   deleteButton.setAttribute("aria-label", `Delete ${task.title}`);
+  deleteButton.addEventListener("click", () => {
+    deleteTask(task);
+  });
 
   actions.append(toggleButton, editButton, deleteButton);
   item.append(checkbox, title, actions);
