@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todo List</title>
+  </head>
+  <body>
+    <header>
+      <h1>Todo List</h1>
+    </header>
+
+    <main>
+      <form id="task-form">
+        <label for="task-title">Task title</label>
+        <input
+          id="task-title"
+          name="title"
+          type="text"
+          autocomplete="off"
+          required
+        >
+        <button type="submit">Add task</button>
+      </form>
+
+      <fieldset id="task-filters">
+        <legend>Filter tasks</legend>
+        <button type="button" aria-pressed="true" data-filter="all">All</button>
+        <button type="button" aria-pressed="false" data-filter="active">Active</button>
+        <button type="button" aria-pressed="false" data-filter="completed">Completed</button>
+      </fieldset>
+
+      <section aria-labelledby="task-summary-heading">
+        <h2 id="task-summary-heading">Task summary</h2>
+        <dl>
+          <div>
+            <dt>Total</dt>
+            <dd id="total-count">0</dd>
+          </div>
+          <div>
+            <dt>Active</dt>
+            <dd id="active-count">0</dd>
+          </div>
+          <div>
+            <dt>Completed</dt>
+            <dd id="completed-count">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="task-list-heading">
+        <h2 id="task-list-heading">Tasks</h2>
+        <p id="task-status" role="status" aria-live="polite"></p>
+        <p id="empty-state">No tasks yet.</p>
+        <ul id="task-list" aria-label="Task list"></ul>
+      </section>
+    </main>
+  </body>
+</html>
